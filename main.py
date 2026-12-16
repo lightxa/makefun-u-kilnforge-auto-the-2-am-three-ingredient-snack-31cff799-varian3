@@ -1,54 +1,39 @@
-"""2 AM three-ingredient snack entry: molten chocolate-banana toastie."""
+"""Write the 2 AM kettle corn entry to the harness output file."""
 
-TITLE = "Molten Chocolate-Banana Toastie (6 minutes, one dry pan)"
+from pathlib import Path
 
-INGREDIENTS = [
-    "2 slices white bread",
-    "2 tablespoons chocolate-hazelnut spread",
-    "1/2 ripe banana, sliced into coins",
-]
 
-STEPS = [
-    "Spread 1 tablespoon on each slice. Cover one with banana coins, "
-    "close, and press gently.",
-    "Toast in a dry pan over medium heat, 2 minutes per side, until "
-    "deep golden and crisp all over.",
-    "Rest 1 minute so the filling settles, then cut diagonally.",
-]
-
-CLOSING = (
-    "Shattering crust, banana gone warm and jammy, chocolate pouring "
-    "out like sauce. No plate needed: eat it at the counter."
+RECIPE_LINES = (
+    "One-Pot Kettle Corn, No Bowl",
+    "Ingredients (exactly 3): 1/3 cup popcorn kernels; "
+    "2 tablespoons salted butter; 2 tablespoons sugar.",
+    "Melt the butter and sugar in a lidded pot over medium-low heat, "
+    "about 1 minute. Add the kernels, cover, and shake the pot every "
+    "20 seconds for 3 minutes, until pops slow to 2 seconds apart. "
+    "Rest 30 seconds, then eat straight from the pot: warm, glossy, "
+    "sweet-salty popcorn with a shattering crunch, and only one pot "
+    "to rinse before bed.",
 )
 
 
-def render():
-    lines = [TITLE, "", "Exactly 3 ingredients:"]
-    lines.extend(INGREDIENTS)
-    lines.append("")
-    for number, step in enumerate(STEPS, start=1):
-        lines.append(f"{number}. {step}")
-    lines.append("")
-    lines.append(CLOSING)
-    return "\n".join(lines)
-
-
-def validate(text):
-    assert len(INGREDIENTS) == 3, "must be exactly 3 ingredients"
-    assert all(item.strip() for item in INGREDIENTS)
-    assert 1 <= len(text) <= 600, len(text)
-    assert text.strip()
-    assert text.startswith(TITLE)
+def build_entry() -> str:
+    text = "\n".join(RECIPE_LINES) + "\n"
+    if not 1 <= len(text) <= 600:
+        raise ValueError(f"entry length {len(text)} outside 1..600 gate")
     return text
 
 
-def main():
-    text = validate(render())
+def main() -> None:
+    entry = build_entry()
+    target = Path("/output/entry.txt")
     try:
-        with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(text)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(entry, encoding="utf-8")
     except OSError:
-        print(text)
+        fallback = Path("output/entry.txt")
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        fallback.write_text(entry, encoding="utf-8")
+    print(entry, end="")
 
 
 if __name__ == "__main__":
